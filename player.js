@@ -1,6 +1,7 @@
 import {doc, onSnapshot, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 import {byId, errorText} from './session.js';
 import {checkActiveRound, startWithRounds} from './rounds.js';
+import {makeRecoveryKey, recoveryLink} from './recovery-key.js';
 
 const form = byId('entry');
 const status = byId('status');
@@ -46,6 +47,9 @@ startWithRounds({
     waiting.hidden = true;
     letter = undefined;
     setArrival(false);
+    byId('recovery-info').hidden = true;
+    byId('recovery-code').textContent = '';
+    byId('recovery-link').removeAttribute('href');
   },
   onUser(db, user, active, eventId) {
     const event = doc(db, 'thanksEvents', eventId);
@@ -55,6 +59,12 @@ startWithRounds({
     let phase;
     let entered;
     const failed = error => { if (active()) status.textContent = errorText(error); };
+    function showRecovery(record) {
+      if (!record?.token || !record?.code) return;
+      byId('recovery-code').textContent = record.code;
+      byId('recovery-link').href = recoveryLink(eventId, record.token);
+      byId('recovery-info').hidden = false;
+    }
     function render() {
       if (!active() || phase === undefined || entered === undefined) return;
       form.hidden = phase !== 'open' || entered;
@@ -67,11 +77,17 @@ startWithRounds({
         phase = snap.exists() ? snap.data().phase : 'missing';
         render();
       }, failed),
-      onSnapshot(own, snap => { entered = snap.exists(); render(); }, failed),
+      onSnapshot(own, snap => {
+        if (!active()) return;
+        entered = snap.exists();
+        showRecovery(snap.data());
+        render();
+      }, failed),
       onSnapshot(doc(event, 'inbox', user.uid), snap => {
         if (!active() || !snap.exists()) return;
         const firstArrival = !letter;
         letter = snap.data();
+        showRecovery(letter);
         if (firstArrival) setArrival(true);
       }, failed)
     ];
@@ -91,6 +107,7 @@ startWithRounds({
         status.textContent = 'กรุณากรอกชื่อเล่น สำนัก และข้อความ';
         return;
       }
+      const recovery = makeRecoveryKey();
       submit.disabled = true;
       try {
         await runTransaction(db, async tx => {
@@ -98,7 +115,7 @@ startWithRounds({
           const [round, entry] = await Promise.all([tx.get(event), tx.get(own)]);
           if (entry.exists()) return;
           if (round.data()?.phase !== 'open') throw Error('ปิดรับข้อความรอบนี้แล้ว');
-          tx.set(own, {email, nickname, office, message, createdAt: serverTimestamp()});
+          tx.set(own, {email, nickname, office, message, ...recovery, createdAt: serverTimestamp()});
           tx.set(doc(event, 'emailClaims', email), {uid: user.uid});
         });
         if (active()) { entered = true; render(); }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>จัดการจดหมาย</title>
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
 <main class="wall gratitude-admin">
@@ -26,6 +26,10 @@
       <div><span>ผู้ส่งข้อความ</span><p id="count" aria-live="polite">กำลังโหลด…</p></div>
       <button id="draw" disabled>ปิดรับและสุ่มจับคู่</button>
     </div>
+    <details class="preview">
+      <summary>คำตอบและสถานะจดหมาย</summary>
+      <table><thead><tr><th scope="col">ผู้ร่วมกิจกรรม</th><th scope="col">คำตอบ</th><th scope="col">สถานะและรหัสสำรอง</th></tr></thead><tbody id="responses"></tbody></table>
+    </details>
     <div id="preview" class="preview" hidden>
       <h2>ตรวจผลการสุ่ม</h2>
       <table><thead><tr><th scope="col">จาก</th><th scope="col">ส่งถึง</th></tr></thead><tbody id="pairs"></tbody></table>
@@ -34,6 +38,6 @@
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
-<script type="module" src="./admin.js?v=5"></script>
+<script type="module" src="./admin.js?v=6"></script>
 </body>
 </html>

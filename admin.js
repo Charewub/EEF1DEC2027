@@ -2,9 +2,11 @@ import {collection, doc, getDocsFromServer, onSnapshot, runTransaction, serverTi
   from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 import {byId, errorText} from './session.js';
 import {checkActiveRound, createRound, startWithRounds} from './rounds.js';
+import {makeRecoveryKey, recoveryLink} from './recovery-key.js';
 import {makePairs} from './pairing.js';
 
-const maxEntries = 450;
+const maxEntries = 225;
+const responses = byId('responses');
 const panel = byId('admin');
 const status = byId('status');
 const draw = byId('draw');
@@ -33,6 +35,7 @@ startWithRounds({
     subscriptions = [];
     panel.hidden = true;
     table.replaceChildren();
+    responses.replaceChildren();
     byId('preview').hidden = true;
   },
   onUser(db, user, active, eventId) {
@@ -42,6 +45,29 @@ startWithRounds({
     let total;
     let busy = false;
     let pairs = [];
+    let submitted = [];
+    let inbox = new Map();
+
+    function renderResponses() {
+      responses.replaceChildren();
+      for (const row of submitted) {
+        const tr = responses.insertRow();
+        tr.insertCell().textContent = [row.nickname, row.office, row.email].join(' · ');
+        tr.insertCell().textContent = row.message;
+        const delivery = tr.insertCell();
+        const letter = inbox.get(row.id);
+        delivery.textContent = letter ? 'เข้ากล่องแล้ว' : 'ยังไม่เข้ากล่อง';
+        const {code, token} = letter?.token ? letter : row;
+        if (code && token) {
+          const link = document.createElement('a');
+          link.href = recoveryLink(eventId, token);
+          link.textContent = 'ลิงก์ส่วนตัว · ' + code;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          delivery.append(document.createElement('br'), link);
+        }
+      }
+    }
     panel.hidden = false;
 
     function refresh() {
@@ -67,8 +93,15 @@ startWithRounds({
       onSnapshot(entries, snap => {
         if (!active()) return;
         total = snap.size;
-        if (total > maxEntries) status.textContent = 'รอบนี้รองรับสูงสุด 450 คำตอบ';
+        submitted = snap.docs.map(row => ({...row.data(), id: row.id}));
+        renderResponses();
+        if (total > maxEntries) status.textContent = 'รอบนี้รองรับสูงสุด 225 คำตอบ';
         refresh();
+      }, failed),
+      onSnapshot(collection(event, 'inbox'), snap => {
+        if (!active()) return;
+        inbox = new Map(snap.docs.map(row => [row.id, row.data()]));
+        renderResponses();
       }, failed)
     ];
     refresh();
@@ -107,7 +140,7 @@ startWithRounds({
         pairs = [];
         table.replaceChildren();
         byId('preview').hidden = true;
-        if (snapshot.size < 2 || snapshot.size > maxEntries) throw Error('ต้องมีคำตอบระหว่าง 2 ถึง 450 คน');
+        if (snapshot.size < 2 || snapshot.size > maxEntries) throw Error('ต้องมีคำตอบระหว่าง 2 ถึง 225 คน');
         pairs = makePairs(snapshot.docs.map(row => ({id: row.id, ...row.data()})));
         for (const {sender, recipient} of pairs) {
           const tr = table.insertRow();
@@ -133,14 +166,21 @@ startWithRounds({
         if (!await confirmAction(
           'ปล่อยจดหมายพร้อมกัน?', 'จดหมายจะขึ้นบนหน้าจอของผู้รับทั้ง ' + pairs.length + ' คน', 'ปล่อยจดหมาย'
         ) || !active()) return;
+        const deliveries = pairs.map(({sender, recipient}) => ({
+          recipient,
+          letter: {
+            senderUid: sender.id, name: sender.nickname, office: sender.office, message: sender.message,
+            ...(recipient.token && recipient.code ? {token: recipient.token, code: recipient.code} : makeRecoveryKey())
+          }
+        }));
         await runTransaction(db, async tx => {
           await checkActiveRound(tx, db, eventId);
           const round = await tx.get(event);
           if (round.data()?.phase !== 'locked') throw Error('รอบนี้ถูกปล่อยแล้วหรือยังไม่ได้ปิดรับ');
-          for (const {sender, recipient} of pairs) {
-            tx.set(doc(event, 'inbox', recipient.id), {
-              senderUid: sender.id, name: sender.nickname, office: sender.office, message: sender.message
-            });
+          for (const {recipient, letter} of deliveries) {
+            tx.set(doc(event, 'inbox', recipient.id), letter);
+            const {name, office, message, token, code} = letter;
+            tx.set(doc(event, 'recoveryLetters', token + '-' + code), {name, office, message});
           }
           tx.update(event, {phase: 'released', releasedAt: serverTimestamp(), count: pairs.length});
         });

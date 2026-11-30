@@ -496,3 +496,12 @@ th { background: #e9f1df; }
 .round-toolbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
 .round-toolbar button { width: auto; margin: 0; background: #fffef6; color: var(--ink); border-color: #a7bdab; }
 .round-toolbar button:hover:not(:disabled) { background: #e6ecdc; }
+#recovery-info { margin: 16px auto 0; padding: 9px 16px; width: fit-content; border: 1px solid #bdcbb4; border-radius: 12px; }
+#recovery-info p { margin: 0; }
+#recovery-info strong { letter-spacing: .12em; }
+#recovery-info a, #responses a { color: #176044; }
+#recovered { background: #f4f1dd; border: 1px solid #c8ba86; border-radius: 14px; padding: 18px; }
+#recovered h2 { margin-top: 0; }
+#recovered #message, #responses td { white-space: pre-wrap; overflow-wrap: anywhere; }
+details.preview { margin: 20px 0; }
+details.preview summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }

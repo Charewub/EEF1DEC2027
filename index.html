@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ฝากคำขอบคุณ</title>
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
 <main class="player gratitude-player">
@@ -31,6 +31,11 @@
       </div>
       <p class="waiting-confirmation">บันทึกข้อความแล้ว</p>
       <p id="waiting-hint" class="waiting-hint">อีกสักครู่เราจะไปต่อพร้อมกัน เปิดหน้านี้ไว้ได้เลย</p>
+      <div id="recovery-info" hidden>
+        <p>รหัสสำรอง <strong id="recovery-code"></strong></p>
+        <a id="recovery-link" target="_blank" rel="noopener noreferrer">ลิงก์ส่วนตัวสำหรับเปิดจดหมาย</a>
+        <p>เก็บรหัสกับลิงก์ไว้ใช้หากต้องเปลี่ยนเครื่อง</p>
+      </div>
       <button id="read-letter" type="button" hidden>เปิดจดหมาย</button>
     </section>
     <p id="status" role="status"></p>
@@ -50,6 +55,6 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="./player.js?v=5"></script>
+<script type="module" src="./player.js?v=6"></script>
 </body>
 </html>

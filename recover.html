@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เปิดจดหมายด้วยรหัสสำรอง</title>
+<link rel="stylesheet" href="./style.css?v=6"></head>
+<body><main class="player">
+<header class="brand">ส่งต่อคำขอบคุณ</header>
+<section class="entry">
+  <h1>เปิดจดหมายด้วยรหัสสำรอง</h1>
+  <form id="recover">
+    <label for="code">รหัส 6 หลัก</label>
+    <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+    <button>เปิดจดหมาย</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div id="recovered" hidden><h2>คุณได้รับคำขอบคุณ</h2><p id="message"></p><p id="author"></p></div>
+</section></main>
+<script type="module" src="./recover.js"></script>
+</body></html>
