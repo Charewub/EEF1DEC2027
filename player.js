@@ -47,7 +47,8 @@ startWithRounds({
     waiting.hidden = true;
     letter = undefined;
     setArrival(false);
-    byId('recovery-info').hidden = true;
+    byId('recovery-help').open = false;
+    byId('recovery-help').hidden = true;
     byId('recovery-code').textContent = '';
     byId('recovery-link').removeAttribute('href');
   },
@@ -63,7 +64,7 @@ startWithRounds({
       if (!record?.token || !record?.code) return;
       byId('recovery-code').textContent = record.code;
       byId('recovery-link').href = recoveryLink(eventId, record.token);
-      byId('recovery-info').hidden = false;
+      byId('recovery-help').hidden = false;
     }
     function render() {
       if (!active() || phase === undefined || entered === undefined) return;

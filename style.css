@@ -505,3 +505,30 @@ th { background: #e9f1df; }
 #recovered #message, #responses td { white-space: pre-wrap; overflow-wrap: anywhere; }
 details.preview { margin: 20px 0; }
 details.preview summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+
+#recovery-help { margin: 12px 14px 0; }
+#recovery-help summary {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 5px 3px;
+  color: #176044;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  list-style: none;
+}
+#recovery-help summary::-webkit-details-marker { display: none; }
+#recovery-help summary::after {
+  content: "";
+  display: inline-block;
+  width: .42em;
+  height: .42em;
+  margin-inline-start: .65em;
+  vertical-align: .18em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+#recovery-help[open] summary::after { transform: rotate(225deg); vertical-align: 0; }
+#recovery-help #recovery-info { margin-top: 6px; max-width: 100%; }
