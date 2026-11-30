@@ -399,3 +399,74 @@ th { background: #e9f1df; }
 .preview td span { font-size: .9rem; color: var(--muted); }
 .preview tbody tr:nth-child(even) { background: #f3f5ec; }
 .gratitude-alert { font-family: Kanit, "Noto Sans Thai", sans-serif; border-radius: 20px; background: #fffef6; color: #173e32; }
+
+.gratitude-player:has(#waiting:not([hidden])) { max-width: 650px; }
+.gratitude-player .entry:has(#waiting:not([hidden])) {
+  padding: 0 0 clamp(26px, 6vw, 40px);
+  border-color: #e5dcc8;
+  background: #faf3e6;
+}
+.entry:has(#waiting:not([hidden])) > :is(.stationery, h1) { display: none; }
+.entry:has(#waiting:not([hidden])) #status { padding-inline: 18px; }
+#waiting {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+#waiting h2 {
+  padding: clamp(24px, 7vw, 46px) 12px 8px;
+  font-size: clamp(2.6rem, 9vw, 5.2rem);
+  color: #153e2f;
+  line-height: 1.12;
+  font-weight: 700;
+}
+.voyage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.45;
+  background: #c6d0b4 url('./waiting-sea.webp') center / cover;
+  -webkit-mask-image: linear-gradient(transparent, black 9% 86%, transparent);
+  mask-image: linear-gradient(transparent, black 9% 86%, transparent);
+}
+.boat-course {
+  position: absolute;
+  z-index: 1;
+  top: 14%;
+  left: 24%;
+  width: 49%;
+}
+.boat-course img {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  transform-origin: 50% 77%;
+  filter: drop-shadow(0 6px 8px #153e2f38);
+}
+.voyage-current {
+  position: absolute;
+  right: 11%;
+  bottom: 23%;
+  left: 8%;
+  height: 12%;
+  border-top: 1px solid #fff8dc8a;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
+#waiting .waiting-confirmation { margin: 6px 12px 0; font-size: clamp(1.5rem, 5vw, 2.35rem); font-weight: 600; }
+#waiting .waiting-hint { margin: 5px 20px 0; color: #345648; }
+#waiting button { margin-top: 18px; }
+#waiting.has-arrived .waiting-hint, #waiting.has-arrived .boat-course { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .boat-course { animation: drift 8s ease-in-out infinite alternate; }
+  .boat-course img { animation: rock 3.6s ease-in-out infinite; }
+  .voyage-current { animation: current 3.4s ease-in-out infinite; }
+  .is-arriving .boat-course { animation: sail-away .86s ease-in both; }
+  @keyframes drift { from { transform: translateX(-9%); } to { transform: translateX(15%); } }
+  @keyframes rock { 0%,100% { transform: translateY(1%) rotate(-2deg); } 50% { transform: translateY(-3%) rotate(2deg); } }
+  @keyframes current { 0%,100% { opacity: .45; translate: 3% 0; } 50% { opacity: .9; translate: -4% 4%; } }
+  @keyframes sail-away { from { transform: translateX(10%); } to { transform: translateX(175%); } }
+}

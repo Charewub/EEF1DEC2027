@@ -9,6 +9,24 @@ const read = byId('read-letter');
 let subscriptions = [];
 let letter;
 let shown = false;
+let arrivalTimer;
+
+function revealArrival(active) {
+  if (waiting.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
+    waiting.classList.add('has-arrived');
+    read.hidden = false;
+    displayLetter();
+    return;
+  }
+  waiting.classList.add('is-arriving');
+  arrivalTimer = setTimeout(() => {
+    if (!active()) return;
+    waiting.classList.remove('is-arriving');
+    waiting.classList.add('has-arrived');
+    read.hidden = false;
+    displayLetter();
+  }, 900);
+}
 
 function displayLetter() {
   if (!letter || dialog.open) return;
@@ -30,6 +48,8 @@ start({
     form.hidden = true;
     waiting.hidden = true;
     read.hidden = true;
+    clearTimeout(arrivalTimer);
+    waiting.classList.remove('is-arriving', 'has-arrived');
     letter = undefined;
     shown = false;
   },
@@ -57,10 +77,9 @@ start({
       onSnapshot(doc(event, 'inbox', user.uid), snap => {
         if (!active() || !snap.exists()) return;
         letter = snap.data();
-        read.hidden = false;
         if (!shown) {
           shown = true;
-          displayLetter();
+          revealArrival(active);
         }
       }, failed)
     ];

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ฝากคำขอบคุณ</title>
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
 <main class="player gratitude-player">
@@ -21,8 +21,13 @@
       <button id="submit" type="submit">บันทึกข้อความ</button>
     </form>
     <section id="waiting" hidden>
-      <h2>รอรับจดหมาย</h2>
-      <p>เปิดหน้านี้ไว้ เมื่อแอดมินปล่อยจดหมาย ซองจะเปิดบนหน้าจอของคุณ</p>
+      <h2>ระหว่างทาง…</h2>
+      <div class="voyage" aria-hidden="true">
+        <div class="boat-course"><img src="./waiting-boat.webp" alt=""></div>
+        <div class="voyage-current"></div>
+      </div>
+      <p class="waiting-confirmation">บันทึกข้อความแล้ว</p>
+      <p class="waiting-hint">อีกสักครู่เราจะไปต่อพร้อมกัน เปิดหน้านี้ไว้ได้เลย</p>
       <button id="read-letter" type="button" hidden>เปิดจดหมายอีกครั้ง</button>
     </section>
     <p id="status" role="status"></p>
@@ -42,6 +47,6 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="./player.js"></script>
+<script type="module" src="./player.js?v=3"></script>
 </body>
 </html>
