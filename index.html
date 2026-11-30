@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ฝากคำขอบคุณ</title>
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
 <main class="player gratitude-player">
@@ -21,14 +21,17 @@
       <button id="submit" type="submit">บันทึกข้อความ</button>
     </form>
     <section id="waiting" hidden>
-      <h2>ระหว่างทาง…</h2>
-      <div class="voyage" aria-hidden="true">
-        <div class="boat-course"><img src="./waiting-boat.webp" alt=""></div>
+      <h2 id="waiting-title" aria-live="polite">ระหว่างทาง…</h2>
+      <div class="voyage">
+        <button id="boat" class="boat-course" type="button" aria-label="เปิดจดหมายจากเรือ" disabled>
+          <img src="./waiting-boat.webp" alt="">
+          <span class="boat-letter" aria-hidden="true">✉</span>
+        </button>
         <div class="voyage-current"></div>
       </div>
       <p class="waiting-confirmation">บันทึกข้อความแล้ว</p>
-      <p class="waiting-hint">อีกสักครู่เราจะไปต่อพร้อมกัน เปิดหน้านี้ไว้ได้เลย</p>
-      <button id="read-letter" type="button" hidden>เปิดจดหมายอีกครั้ง</button>
+      <p id="waiting-hint" class="waiting-hint">อีกสักครู่เราจะไปต่อพร้อมกัน เปิดหน้านี้ไว้ได้เลย</p>
+      <button id="read-letter" type="button" hidden>เปิดจดหมาย</button>
     </section>
     <p id="status" role="status"></p>
     
@@ -47,6 +50,6 @@
     </div>
   </div>
 </dialog>
-<script type="module" src="./player.js?v=3"></script>
+<script type="module" src="./player.js?v=4"></script>
 </body>
 </html>

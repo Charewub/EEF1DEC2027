@@ -435,9 +435,34 @@ th { background: #e9f1df; }
   position: absolute;
   z-index: 1;
   top: 14%;
-  left: 24%;
+  left: 50%;
   width: 49%;
+  margin: 0 !important;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  transform: translateX(-50%);
+  background: transparent;
 }
+.boat-course:disabled { opacity: 1; }
+.boat-course:hover:not(:disabled) { background: transparent; }
+.boat-letter {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 17%;
+  place-items: center;
+  width: 43px;
+  aspect-ratio: 1;
+  border: 1px solid #caa451;
+  border-radius: 50%;
+  background: #fff1c3;
+  color: #174836;
+  font-size: 24px;
+  box-shadow: 0 0 0 5px #fff1c355;
+}
+#waiting.has-arrived .boat-letter { display: grid; }
 .boat-course img {
   display: block;
   width: 100%;
@@ -459,14 +484,11 @@ th { background: #e9f1df; }
 #waiting .waiting-confirmation { margin: 6px 12px 0; font-size: clamp(1.5rem, 5vw, 2.35rem); font-weight: 600; }
 #waiting .waiting-hint { margin: 5px 20px 0; color: #345648; }
 #waiting button { margin-top: 18px; }
-#waiting.has-arrived .waiting-hint, #waiting.has-arrived .boat-course { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .boat-course { animation: drift 8s ease-in-out infinite alternate; }
-  .boat-course img { animation: rock 3.6s ease-in-out infinite; }
-  .voyage-current { animation: current 3.4s ease-in-out infinite; }
-  .is-arriving .boat-course { animation: sail-away .86s ease-in both; }
-  @keyframes drift { from { transform: translateX(-9%); } to { transform: translateX(15%); } }
-  @keyframes rock { 0%,100% { transform: translateY(1%) rotate(-2deg); } 50% { transform: translateY(-3%) rotate(2deg); } }
+  .boat-course img { animation: rock 7s ease-in-out infinite; }
+  .voyage-current { animation: current 6s ease-in-out infinite; }
+  #waiting.has-arrived .boat-letter { animation: arrival-glow 1.6s ease-in-out 3; }
+  @keyframes rock { 0%,100% { transform: translateY(1%) rotate(-.8deg); } 50% { transform: translateY(-1%) rotate(.8deg); } }
   @keyframes current { 0%,100% { opacity: .45; translate: 3% 0; } 50% { opacity: .9; translate: -4% 4%; } }
-  @keyframes sail-away { from { transform: translateX(10%); } to { transform: translateX(175%); } }
+  @keyframes arrival-glow { 50% { box-shadow: 0 0 0 12px #fff1c366; } }
 }

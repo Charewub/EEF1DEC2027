@@ -8,24 +8,18 @@ const waiting = byId('waiting');
 const read = byId('read-letter');
 let subscriptions = [];
 let letter;
-let shown = false;
-let arrivalTimer;
+const boat = byId('boat');
+const waitingTitle = byId('waiting-title');
+const waitingHint = byId('waiting-hint');
 
-function revealArrival(active) {
-  if (waiting.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
-    waiting.classList.add('has-arrived');
-    read.hidden = false;
-    displayLetter();
-    return;
-  }
-  waiting.classList.add('is-arriving');
-  arrivalTimer = setTimeout(() => {
-    if (!active()) return;
-    waiting.classList.remove('is-arriving');
-    waiting.classList.add('has-arrived');
-    read.hidden = false;
-    displayLetter();
-  }, 900);
+function setArrival(arrived) {
+  waiting.classList.toggle('has-arrived', arrived);
+  waitingTitle.textContent = arrived ? 'จดหมายมาถึงแล้ว' : 'ระหว่างทาง…';
+  waitingHint.textContent = arrived ? 'แตะที่เรือเพื่อเปิดจดหมาย'
+    : 'อีกสักครู่เราจะไปต่อพร้อมกัน เปิดหน้านี้ไว้ได้เลย';
+  boat.disabled = !arrived;
+  read.hidden = !arrived;
+  read.textContent = 'เปิดจดหมาย';
 }
 
 function displayLetter() {
@@ -33,9 +27,11 @@ function displayLetter() {
   byId('letter-message').textContent = letter.message;
   byId('letter-author').textContent = 'จาก ' + letter.name + ' · ' + letter.office;
   dialog.showModal();
+  read.textContent = 'เปิดจดหมายอีกครั้ง';
   dialog.querySelector('.letter-sheet').scrollTop = 0;
 }
 read.onclick = displayLetter;
+boat.onclick = displayLetter;
 
 start({
   onReset() {
@@ -47,11 +43,8 @@ start({
     form.reset();
     form.hidden = true;
     waiting.hidden = true;
-    read.hidden = true;
-    clearTimeout(arrivalTimer);
-    waiting.classList.remove('is-arriving', 'has-arrived');
     letter = undefined;
-    shown = false;
+    setArrival(false);
   },
   onUser(db, user, active) {
     const event = doc(db, 'thanksEvents', eventId);
@@ -76,11 +69,9 @@ start({
       onSnapshot(own, snap => { entered = snap.exists(); render(); }, failed),
       onSnapshot(doc(event, 'inbox', user.uid), snap => {
         if (!active() || !snap.exists()) return;
+        const firstArrival = !letter;
         letter = snap.data();
-        if (!shown) {
-          shown = true;
-          revealArrival(active);
-        }
+        if (firstArrival) setArrival(true);
       }, failed)
     ];
     form.onsubmit = async e => {
