@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จัดส่งคำขอบคุณ</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="wall">
+  <header class="brand">ส่งต่อคำขอบคุณ</header>
+  <div class="wall-heading"><h1>จัดส่งคำขอบคุณ</h1><button id="logout" hidden>ออกจากระบบ</button></div>
+  <form id="login" class="entry admin-login">
+    <label for="admin-email">อีเมลผู้จัด</label>
+    <input id="admin-email" name="email" type="email" autocomplete="username" required>
+    <label for="admin-password">รหัสผ่าน</label>
+    <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">เข้าสู่ระบบ</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="admin" class="entry" hidden>
+    <p id="count" aria-live="polite"></p>
+    <div class="actions">
+      <button id="draw" disabled>ปิดรับและสุ่มจับคู่</button>
+      <button id="release" disabled>ยืนยันและปล่อยจดหมาย</button>
+    </div>
+    <div id="preview" class="preview" hidden>
+      <h2>ตรวจผลการสุ่ม</h2>
+      <table><thead><tr><th scope="col">จาก</th><th scope="col">ส่งถึง</th></tr></thead><tbody id="pairs"></tbody></table>
+    </div>
+  </section>
+</main>
+<script type="module" src="./admin.js"></script>
+</body>
+</html>
