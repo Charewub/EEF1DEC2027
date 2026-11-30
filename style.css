@@ -351,3 +351,51 @@ td, th { border-bottom: 1px solid var(--line); padding: 10px; overflow-wrap: any
 th { background: #e9f1df; }
 .admin-login { max-width: 480px; }
 .admin-login button { margin-top: 18px; }
+
+.gratitude-player .entry { --inset: clamp(22px, 6vw, 40px); padding: var(--inset); }
+.gratitude-player .stationery {
+  height: clamp(168px, 40vw, 235px);
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 25px;
+  background: #cbd9bf url("./envelope.webp") center 52% / cover no-repeat;
+}
+.gratitude-player .entry h1::after {
+  content: "";
+  display: block;
+  width: 58px;
+  height: 4px;
+  border-radius: 4px;
+  margin-top: 14px;
+  background: #91a97a;
+}
+#waiting { margin-top: 26px; padding: 20px; border-radius: 16px; background: #ebf0e3; }
+#waiting h2 { margin: 0; font-size: 1.65rem; }
+#waiting p { margin: 6px 0 0; }
+.letter-sheet { border: 4px double #b5985a; }
+.letter-sheet h2 { color: var(--ink); font-size: clamp(1.25rem, 4vw, 1.65rem); }
+.gratitude-admin .wall-heading {
+  padding: clamp(23px, 4vw, 46px);
+  margin-bottom: 16px;
+  border: 0;
+  border-radius: 20px;
+  color: white;
+  background: radial-gradient(ellipse at 100% 115%, #426a51 0 26%, transparent 26.3%), linear-gradient(110deg, #184938, #123a30);
+}
+.gratitude-admin .wall-heading button { background: #fffef4; color: var(--ink); margin: 0; }
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(16px, 4vw, 28px);
+  background: #e6ecdc;
+  border-radius: 14px;
+}
+.overview button { width: auto; margin: 0; }
+#count { margin: 0; font-size: clamp(1.65rem, 5vw, 2.75rem); font-weight: 600; line-height: 1.2; }
+.preview table { table-layout: fixed; border: 1px solid #cbd7c6; }
+.preview td, .preview th { padding: 13px clamp(9px, 3vw, 23px); vertical-align: top; }
+.preview td strong, .preview td span { display: block; }
+.preview td span { font-size: .9rem; color: var(--muted); }
+.preview tbody tr:nth-child(even) { background: #f3f5ec; }
+.gratitude-alert { font-family: Kanit, "Noto Sans Thai", sans-serif; border-radius: 20px; background: #fffef6; color: #173e32; }

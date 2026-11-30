@@ -11,6 +11,19 @@ const release = byId('release');
 const table = byId('pairs');
 let subscriptions = [];
 
+async function confirmAction(title, text, confirmButtonText) {
+  if (!globalThis.Swal) {
+    throw Error('โหลดหน้าต่างยืนยันไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ');
+  }
+  const result = await Swal.fire({
+    title, text, confirmButtonText, icon: 'question',
+    showCancelButton: true, cancelButtonText: 'ยกเลิก',
+    confirmButtonColor: '#176044', cancelButtonColor: '#566459',
+    focusCancel: true, customClass: {popup: 'gratitude-alert'}
+  });
+  return result.isConfirmed;
+}
+
 start({
   admin: true,
   onReset() {
@@ -35,7 +48,7 @@ start({
       draw.disabled = busy || !canDraw || !(total >= 2 && total <= maxEntries);
       draw.textContent = phase === 'locked' ? 'สุ่มจับคู่ใหม่' : 'ปิดรับและสุ่มจับคู่';
       release.disabled = busy || phase !== 'locked' || pairs.length < 2;
-      byId('count').textContent = total === undefined ? 'กำลังโหลดรายชื่อ…' : 'ผู้ส่งข้อความ ' + total + ' คน';
+      byId('count').textContent = total === undefined ? 'กำลังโหลด…' : total + ' คน';
     }
     const failed = error => { if (active()) status.textContent = errorText(error); };
 
@@ -58,10 +71,13 @@ start({
 
     draw.onclick = async () => {
       if (draw.disabled) return;
-      if (phase === 'open' && !confirm('ปิดรับข้อความรอบนี้แล้วเริ่มสุ่มจับคู่?')) return;
       busy = true;
       refresh();
       try {
+        if (phase === 'open' && !await confirmAction(
+          'ปิดรับและสุ่มจับคู่?', 'หลังยืนยัน ผู้ร่วมกิจกรรมจะส่งข้อความเพิ่มในรอบนี้ไม่ได้', 'ปิดรับและสุ่ม'
+        )) return;
+        if (!active()) return;
         await runTransaction(db, async tx => {
           const round = await tx.get(event);
           const current = round.data()?.phase;
@@ -78,7 +94,12 @@ start({
         for (const {sender, recipient} of pairs) {
           const tr = table.insertRow();
           for (const person of [sender, recipient]) {
-            tr.insertCell().textContent = [person.nickname, person.office, person.email].join(' · ');
+            const cell = tr.insertCell();
+            const name = document.createElement('strong');
+            const detail = document.createElement('span');
+            name.textContent = person.nickname;
+            detail.textContent = [person.office, person.email].join(' · ');
+            cell.append(name, detail);
           }
         }
         byId('preview').hidden = false;
@@ -87,10 +108,13 @@ start({
       finally { busy = false; refresh(); }
     };
     release.onclick = async () => {
-      if (release.disabled || !confirm('ปล่อยจดหมายให้ผู้รับทั้ง ' + pairs.length + ' คนพร้อมกัน?')) return;
+      if (release.disabled) return;
       busy = true;
       refresh();
       try {
+        if (!await confirmAction(
+          'ปล่อยจดหมายพร้อมกัน?', 'จดหมายจะขึ้นบนหน้าจอของผู้รับทั้ง ' + pairs.length + ' คน', 'ปล่อยจดหมาย'
+        ) || !active()) return;
         await runTransaction(db, async tx => {
           const round = await tx.get(event);
           if (round.data()?.phase !== 'locked') throw Error('รอบนี้ถูกปล่อยแล้วหรือยังไม่ได้ปิดรับ');
