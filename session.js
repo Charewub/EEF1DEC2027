@@ -4,7 +4,7 @@ import {doc, getDocFromServer} from 'https://www.gstatic.com/firebasejs/12.7.0/f
 import {connect} from './firebase.js';
 
 export const byId = id => document.getElementById(id);
-export const eventId = 'eef-thanks';
+export const eventId = 'eef-thanks-live';
 export const errorText = error => ({
   'auth/operation-not-allowed': 'กรุณาเปิดวิธีเข้าสู่ระบบที่ใช้ใน Firebase Authentication',
   'auth/invalid-credential': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
