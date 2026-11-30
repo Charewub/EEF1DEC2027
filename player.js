@@ -1,5 +1,6 @@
 import {doc, onSnapshot, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
-import {byId, errorText, eventId, start} from './session.js';
+import {byId, errorText} from './session.js';
+import {checkActiveRound, startWithRounds} from './rounds.js';
 
 const form = byId('entry');
 const status = byId('status');
@@ -33,7 +34,7 @@ function displayLetter() {
 read.onclick = displayLetter;
 boat.onclick = displayLetter;
 
-start({
+startWithRounds({
   onReset() {
     subscriptions.forEach(stop => stop());
     subscriptions = [];
@@ -46,7 +47,7 @@ start({
     letter = undefined;
     setArrival(false);
   },
-  onUser(db, user, active) {
+  onUser(db, user, active, eventId) {
     const event = doc(db, 'thanksEvents', eventId);
     const own = doc(event, 'entries', user.uid);
     const submit = byId('submit');
@@ -93,6 +94,7 @@ start({
       submit.disabled = true;
       try {
         await runTransaction(db, async tx => {
+          await checkActiveRound(tx, db, eventId);
           const [round, entry] = await Promise.all([tx.get(event), tx.get(own)]);
           if (entry.exists()) return;
           if (round.data()?.phase !== 'open') throw Error('ปิดรับข้อความรอบนี้แล้ว');

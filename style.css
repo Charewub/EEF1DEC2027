@@ -492,3 +492,7 @@ th { background: #e9f1df; }
   @keyframes current { 0%,100% { opacity: .45; translate: 3% 0; } 50% { opacity: .9; translate: -4% 4%; } }
   @keyframes arrival-glow { 50% { box-shadow: 0 0 0 12px #fff1c366; } }
 }
+
+.round-toolbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.round-toolbar button { width: auto; margin: 0; background: #fffef6; color: var(--ink); border-color: #a7bdab; }
+.round-toolbar button:hover:not(:disabled) { background: #e6ecdc; }
