@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ดาวน์โหลดรูปคู่ · EEF MilestONE</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><strong>EEF Milest<span>ONE</span></strong><a href="./admin.html" style="color:inherit">กลับไปคอลลาจ</a></header>
+<main class="dashboard">
+  <h1>ดาวน์โหลดรูปคู่</h1>
+  <form id="login" class="login" hidden>
+    <label>อีเมลแอดมิน<input name="email" type="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">เข้าสู่ระบบ</button>
+  </form>
+  <button id="download" type="button" hidden>ดาวน์โหลดรูปทั้งหมดเป็น ZIP</button>
+  <p id="status" role="status">กำลังเชื่อมต่อ…</p>
+</main>
+<script type="module">
+import { onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDocsFromServer } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { connect } from "./firebase.js";
+
+const login = document.getElementById("login");
+const download = document.getElementById("download");
+const status = document.getElementById("status");
+
+try {
+  const { auth, photos } = connect("admin");
+
+  onAuthStateChanged(auth, user => {
+    const signedIn = Boolean(user && !user.isAnonymous);
+    login.hidden = signedIn;
+    download.hidden = !signedIn;
+    status.textContent = signedIn ? "ไฟล์ ZIP จะรวมภาพ JPG ที่ส่งเข้ามาทั้งหมด" : "เข้าสู่ระบบด้วยบัญชีแอดมินของคอลลาจ";
+  });
+
+  login.onsubmit = async event => {
+    event.preventDefault();
+    const { email, password } = login.elements;
+    const button = login.querySelector("button");
+    button.disabled = true;
+    status.textContent = "กำลังเข้าสู่ระบบ…";
+    try {
+      await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+      password.value = "";
+    } catch (error) {
+      console.error(error);
+      status.textContent = "เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่านแอดมิน";
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  download.onclick = async () => {
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) return;
+    download.disabled = true;
+    status.textContent = "กำลังอ่านรูปจาก Firestore…";
+    try {
+      const snapshot = await getDocsFromServer(photos);
+      if (snapshot.empty) {
+        status.textContent = "ยังไม่มีรูปที่ส่งเข้ามา";
+        return;
+      }
+      const { default: JSZip } = await import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm");
+      const zip = new JSZip();
+      let count = 0;
+      for (const entry of snapshot.docs) {
+        const photo = entry.data().photo;
+        if (typeof photo?.toUint8Array !== "function") continue;
+        const safeId = entry.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+        count += 1;
+        zip.file(count + "-" + safeId + ".jpg", photo.toUint8Array());
+      }
+      if (!count) {
+        status.textContent = "ไม่พบข้อมูลรูป JPG ที่ดาวน์โหลดได้";
+        return;
+      }
+      status.textContent = "กำลังรวม " + count + " รูปเป็น ZIP…";
+      const file = await zip.generateAsync({ type: "blob", compression: "STORE" });
+      if (auth.currentUser?.uid !== user.uid) return;
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "EEF-Pair-Photos.zip";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const skipped = snapshot.size - count;
+      status.textContent = "เริ่มดาวน์โหลด " + count + " รูป" + (skipped ? " · ข้าม " + skipped + " รายการที่ไม่มีข้อมูลรูป" : "");
+    } catch (error) {
+      console.error(error);
+      status.textContent = error.code === "permission-denied"
+        ? "บัญชีนี้ไม่มีสิทธิ์อ่านรูป กรุณาใช้บัญชีแอดมินของคอลลาจ"
+        : "ดาวน์โหลดไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่";
+    } finally {
+      download.disabled = false;
+    }
+  };
+} catch (error) {
+  status.textContent = error.message;
+}
+</script>
+</body>
+</html>
