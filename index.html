@@ -3,12 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ฝากคำขอบคุณ</title>
-  <link rel="stylesheet" href="./style.css?v=7">
+  <title>THE GRATITUDE EXCHANGE</title>
+  <link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
 <main class="player gratitude-player">
-  <header class="brand">ส่งต่อคำขอบคุณ</header>
+  <div class="event-heading">
+  <p class="event-name" lang="en">THE GRATITUDE<br>EXCHANGE</p>
+  <p class="event-tagline" lang="en">Send a Little kindness. Receive a Little Sunshine</p>
+  <p class="event-thai">ส่งต่อความขอบคุณ เติมพลังใจให้กัน</p>
+</div>
   <section class="entry">
     <div class="stationery" aria-hidden="true"></div>
     <h1>ฝากคำขอบคุณ</h1>
@@ -18,7 +22,7 @@
       <label for="nickname">ชื่อเล่น</label><input id="nickname" name="nickname" maxlength="80" required>
       <label for="office">สำนัก</label><input id="office" name="office" maxlength="120" required>
       <label for="message">ข้อความขอบคุณ</label><textarea id="message" name="message" maxlength="1000" required></textarea>
-      <button id="submit" type="submit">บันทึกข้อความ</button>
+      <button id="submit" type="submit">กดส่งข้อความ</button>
     </form>
     <section id="waiting" hidden>
       <h2 id="waiting-title" aria-live="polite">ระหว่างทาง…</h2>
@@ -45,19 +49,29 @@
     
   </section>
 </main>
-<dialog id="letter-dialog" aria-labelledby="letter-title">
-  <div class="letter-stage">
+<dialog id="letter-dialog" class="gratitude-letter" aria-labelledby="letter-title">
+  <div class="letter-presentation">
     <form method="dialog" class="letter-controls">
       <button class="letter-close" aria-label="ปิดจดหมาย" autofocus>×</button>
     </form>
-    <div class="letter-envelope" aria-hidden="true"><span></span></div>
-    <div class="letter-sheet">
-      <h2 id="letter-title">คุณได้รับคำขอบคุณ</h2>
-      <p id="letter-message"></p>
-      <p id="letter-author"></p>
+    <div class="event-heading">
+  <p class="event-name" lang="en">THE GRATITUDE<br>EXCHANGE</p>
+  <p class="event-tagline" lang="en">Send a Little kindness. Receive a Little Sunshine</p>
+  <p class="event-thai">ส่งต่อความขอบคุณ เติมพลังใจให้กัน</p>
+</div>
+    <div class="letter-art">
+      <article class="letter-paper">
+        <h2 id="letter-title">คุณได้รับคำขอบคุณ</h2>
+        <div id="letter-scroll" role="region" aria-label="ข้อความขอบคุณ">
+          <p id="letter-message"></p>
+        </div>
+        <div class="letter-hint-slot"><span id="letter-hint" hidden>↓ เลื่อนเพื่ออ่านต่อ</span></div>
+        <p id="letter-author"></p>
+      </article>
     </div>
+    <p class="find-friend">ออกหาเพื่อนที่ส่งข้อความถึงคุณให้เจอ</p>
   </div>
 </dialog>
-<script type="module" src="./player.js?v=7"></script>
+<script type="module" src="./player.js?v=8"></script>
 </body>
 </html>

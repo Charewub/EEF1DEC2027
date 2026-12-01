@@ -532,3 +532,61 @@ details.preview summary { cursor: pointer; font-weight: 600; margin-bottom: 10px
 }
 #recovery-help[open] summary::after { transform: rotate(225deg); vertical-align: 0; }
 #recovery-help #recovery-info { margin-top: 6px; max-width: 100%; }
+
+.event-heading { text-align: center; color: #153c29; padding: 14px 12px 12px; }
+.event-name { margin: 0; font: 700 clamp(1.9rem, 7vw, 3.6rem)/.98 Georgia, serif; }
+.event-tagline { margin: 11px 0 3px; font: italic clamp(.91rem, 3vw, 1.15rem)/1.25 Georgia, serif; }
+.event-thai { margin: 0; font-size: .98rem; }
+.gratitude-player .entry { border-color: #c6ac72; }
+#letter-dialog.gratitude-letter {
+  width: min(490px, calc(100% - 20px));
+  max-height: calc(100dvh - 20px);
+  border: 1px solid #c6ac72;
+  border-radius: 20px;
+  background: #faf0da;
+}
+.letter-presentation {
+  position: relative;
+  padding: clamp(12px, 4vw, 22px);
+  background: #faf0da url('./letter-stationery.webp') center / 100% 100% no-repeat;
+}
+.letter-presentation .letter-controls { top: 8px; right: 8px; }
+.letter-presentation .event-heading { padding-inline: 35px; }
+.letter-presentation .event-name { font-size: clamp(1.55rem, 5.8vw, 2.4rem); }
+.letter-art { padding: 0 8px clamp(62px, 18vw, 127px); }
+.letter-paper {
+  display: block;
+  min-height: 0;
+  padding: clamp(12px, 4vw, 24px);
+  background: linear-gradient(145deg, #fffbed, #f8e8c8);
+  border: 4px double #b89850;
+  border-radius: 13px;
+  box-shadow: 0 6px 20px #573a2228;
+  text-align: center;
+}
+.letter-paper h2 { margin: 0 0 8px; font-size: clamp(1.2rem, 4.4vw, 1.7rem); }
+#letter-scroll {
+  max-height: clamp(64px, 23dvh, 230px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #386546 #e9ddbe;
+  padding-inline: 5px;
+}
+.letter-paper #letter-message { font: inherit; font-size: clamp(1.05rem, 3.9vw, 1.35rem); overflow-wrap: anywhere; }
+.letter-hint-slot { min-height: 1.2em; color: #735225; font-size: .83rem; }
+.letter-paper #letter-author { margin: 3px 0 0; padding-top: 7px; overflow-wrap: anywhere; }
+.find-friend {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #b49b59;
+  border-radius: 12px;
+  background: #e5eacb;
+  color: #143a29;
+  text-align: center;
+  font-weight: 650;
+  font-size: clamp(1rem, 3.8vw, 1.3rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gratitude-letter[open] .letter-paper { animation: letter-rise .65s ease-out both; }
+}

@@ -1,4 +1,5 @@
 import {doc, getDocFromServer} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
+import {openLetter} from './letter-view.js';
 import {connect} from './firebase.js';
 
 const form = document.getElementById('recover');
@@ -25,9 +26,10 @@ if (!/^[a-zA-Z0-9_-]{1,100}$/.test(round) || !/^[a-f0-9]{32}$/.test(key)) {
         return;
       }
       const letter = snap.data();
-      document.getElementById('message').textContent = letter.message;
-      document.getElementById('author').textContent = 'จาก ' + letter.name + ' · ' + letter.office;
-      document.getElementById('recovered').hidden = false;
+      openLetter(letter);
+      const reopen = document.getElementById('reopen');
+      reopen.onclick = () => openLetter(letter);
+      reopen.hidden = false;
       form.hidden = true;
       status.textContent = '';
     } catch (error) {
