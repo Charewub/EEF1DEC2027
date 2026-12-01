@@ -1,4 +1,3 @@
-import {openLetter} from './letter-view.js';
 import {doc, onSnapshot, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 import {byId, errorText} from './session.js';
 import {checkActiveRound, startWithRounds} from './rounds.js';
@@ -27,8 +26,11 @@ function setArrival(arrived) {
 
 function displayLetter() {
   if (!letter || dialog.open) return;
-  openLetter(letter);
+  byId('letter-message').textContent = letter.message;
+  byId('letter-author').textContent = 'จาก ' + letter.name + ' · ' + letter.office;
+  dialog.showModal();
   read.textContent = 'เปิดจดหมายอีกครั้ง';
+  dialog.querySelector('.letter-sheet').scrollTop = 0;
 }
 read.onclick = displayLetter;
 boat.onclick = displayLetter;

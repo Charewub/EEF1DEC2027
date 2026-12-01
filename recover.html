@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>เปิดจดหมายด้วยรหัสสำรอง</title>
-<link rel="stylesheet" href="./style.css?v=8"></head>
+<link rel="stylesheet" href="./style.css?v=6"></head>
 <body><main class="player">
 <header class="brand">ส่งต่อคำขอบคุณ</header>
 <section class="entry">
@@ -13,30 +13,7 @@
     <button>เปิดจดหมาย</button>
   </form>
   <p id="status" role="status"></p>
-  <button id="reopen" type="button" hidden>เปิดจดหมายอีกครั้ง</button>
+  <div id="recovered" hidden><h2>คุณได้รับคำขอบคุณ</h2><p id="message"></p><p id="author"></p></div>
 </section></main>
-<dialog id="letter-dialog" class="gratitude-letter" aria-labelledby="letter-title">
-  <div class="letter-presentation">
-    <form method="dialog" class="letter-controls">
-      <button class="letter-close" aria-label="ปิดจดหมาย" autofocus>×</button>
-    </form>
-    <div class="event-heading">
-  <p class="event-name" lang="en">THE GRATITUDE<br>EXCHANGE</p>
-  <p class="event-tagline" lang="en">Send a Little kindness. Receive a Little Sunshine</p>
-  <p class="event-thai">ส่งต่อความขอบคุณ เติมพลังใจให้กัน</p>
-</div>
-    <div class="letter-art">
-      <article class="letter-paper">
-        <h2 id="letter-title">คุณได้รับคำขอบคุณ</h2>
-        <div id="letter-scroll" role="region" aria-label="ข้อความขอบคุณ">
-          <p id="letter-message"></p>
-        </div>
-        <div class="letter-hint-slot"><span id="letter-hint" hidden>↓ เลื่อนเพื่ออ่านต่อ</span></div>
-        <p id="letter-author"></p>
-      </article>
-    </div>
-    <p class="find-friend">ออกหาเพื่อนที่ส่งข้อความถึงคุณให้เจอ</p>
-  </div>
-</dialog>
-<script type="module" src="./recover.js?v=8"></script>
+<script type="module" src="./recover.js"></script>
 </body></html>

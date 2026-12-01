@@ -1,13 +1,63 @@
 <!doctype html>
-<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EEF MilestONE</title><link rel="stylesheet" href="./style.css">
-<main>
-<section id="writer"><h1><img src="./banner.jpg" alt="EEF MilestONE"></h1>
-<form id="entry"><label class="name">ชื่อผู้ตอบ <input name="author" required maxlength="100" placeholder="ชื่อของคุณ" autocomplete="name"></label>
-<div class="grid">
-<label><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>รู้ลึก</span><textarea name="deep" maxlength="1500" required placeholder="ฟังเด็กให้เข้าใจปัญหา"></textarea></label>
-<label><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 21h4"/></svg>คิดไว</span><textarea name="think" maxlength="1500" required placeholder="คิดหาทางออกให้ทันเวลา"></textarea></label>
-<label><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m13.5 2-10 12H11l-1 8 10.5-13H13z"/></svg>ปรับไว</span><textarea name="adapt" maxlength="1500" required placeholder="ปรับวิธีทำงานตามสถานการณ์"></textarea></label>
-<label><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.8a5.4 5.4 0 0 0-8.5 1 5.4 5.4 0 0 0-8.5-1C-.2 9 4.6 14 12 20c7.4-6 12.2-11 8.5-15.2Z"/></svg>เชื่อมใจ</span><textarea name="connect" maxlength="1500" required placeholder="และชวนทุกฝ่ายมาช่วยกัน"></textarea></label>
-</div><button>ส่งข้อความ</button><p id="status" role="status"></p></form></section>
-<section id="card" hidden><h2 id="person" tabindex="-1"></h2><h3>เพื่อเด็กและทุกคน เราจะ....</h3><p id="message"></p><img class="landscape" src="./sunrise.jpg" alt=""></section></main>
-<script src="./firebase-config.js"></script><script type="module" src="./app.js"></script></html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ฝากคำขอบคุณ</title>
+  <link rel="stylesheet" href="./style.css?v=7">
+</head>
+<body>
+<main class="player gratitude-player">
+  <header class="brand">ส่งต่อคำขอบคุณ</header>
+  <section class="entry">
+    <div class="stationery" aria-hidden="true"></div>
+    <h1>ฝากคำขอบคุณ</h1>
+    <button id="retry-session" type="button" hidden>ลองเชื่อมต่ออีกครั้ง</button>
+    <form id="entry" hidden>
+      <label for="email">อีเมลของคุณ</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="nickname">ชื่อเล่น</label><input id="nickname" name="nickname" maxlength="80" required>
+      <label for="office">สำนัก</label><input id="office" name="office" maxlength="120" required>
+      <label for="message">ข้อความขอบคุณ</label><textarea id="message" name="message" maxlength="1000" required></textarea>
+      <button id="submit" type="submit">บันทึกข้อความ</button>
+    </form>
+    <section id="waiting" hidden>
+      <h2 id="waiting-title" aria-live="polite">ระหว่างทาง…</h2>
+      <div class="voyage">
+        <button id="boat" class="boat-course" type="button" aria-label="เปิดจดหมายจากเรือ" disabled>
+          <img src="./waiting-boat.webp" alt="">
+          <span class="boat-letter" aria-hidden="true">✉</span>
+        </button>
+        <div class="voyage-current"></div>
+      </div>
+      <p class="waiting-confirmation">บันทึกข้อความแล้ว</p>
+      <p id="waiting-hint" class="waiting-hint">อีกสักครู่เราจะไปต่อพร้อมกัน เปิดหน้านี้ไว้ได้เลย</p>
+      <details id="recovery-help" hidden>
+        <summary>หากยังไม่ได้รับข้อความ กดตรงนี้</summary>
+        <div id="recovery-info">
+          <p>รหัสสำรอง <strong id="recovery-code"></strong></p>
+          <a id="recovery-link" target="_blank" rel="noopener noreferrer">ลิงก์ส่วนตัวสำหรับเปิดจดหมาย</a>
+          <p>เก็บรหัสกับลิงก์ไว้ใช้หากต้องเปลี่ยนเครื่อง</p>
+        </div>
+      </details>
+      <button id="read-letter" type="button" hidden>เปิดจดหมาย</button>
+    </section>
+    <p id="status" role="status"></p>
+    
+  </section>
+</main>
+<dialog id="letter-dialog" aria-labelledby="letter-title">
+  <div class="letter-stage">
+    <form method="dialog" class="letter-controls">
+      <button class="letter-close" aria-label="ปิดจดหมาย" autofocus>×</button>
+    </form>
+    <div class="letter-envelope" aria-hidden="true"><span></span></div>
+    <div class="letter-sheet">
+      <h2 id="letter-title">คุณได้รับคำขอบคุณ</h2>
+      <p id="letter-message"></p>
+      <p id="letter-author"></p>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="./player.js?v=7"></script>
+</body>
+</html>
