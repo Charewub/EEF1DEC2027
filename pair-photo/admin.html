@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คอลลาจรูปคู่ · EEF MilestONE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong>EEF Milest<span>ONE</span></strong><button id="logout" class="secondary" hidden>ออกจากระบบ</button></header>
+<main class="dashboard" id="dashboard">
+  <div class="toolbar">
+    <h1>คอลลาจรูปคู่ <small id="count" hidden></small></h1>
+    <button id="fullscreen" hidden>แสดงเต็มจอ</button>
+  </div>
+  <form id="login" class="login">
+    <label>อีเมลแอดมิน<input id="email" type="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">เข้าสู่ระบบ</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="collage" aria-label="รูปคู่จากผู้ร่วมงาน"></section>
+</main>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

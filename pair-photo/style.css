@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap');
+:root { color-scheme: light; background:#f7f3e9; color:#153b2b; font-family:Kanit,system-ui,sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; }
+[hidden] { display:none !important; }
+header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem clamp(1rem,4vw,3rem); min-height:60px; background:#19432f; color:#fff; font-size:1.25rem; }
+header span { color:#e8c475; }
+h1 { margin:0; font-size:clamp(1.9rem,4vw,3.3rem); font-weight:600; line-height:1.15; }
+small { font-size:1rem; font-weight:400; margin-inline-start:.4rem; color:#4b604e; white-space:nowrap; }
+.participant { max-width:490px; margin:auto; padding:1.7rem 1rem; text-align:center; }
+.preview { margin-top:1.2rem; min-height:240px; border-radius:20px; border:1px solid #bcccba; background:#e8eee2; display:grid; place-items:center; overflow:hidden; }
+.preview img { display:block; width:100%; max-height:58vh; object-fit:contain; }
+#placeholder { padding:1rem; }
+.actions,.toolbar { display:flex; align-items:center; justify-content:center; gap:.65rem; flex-wrap:wrap; }
+button { font:inherit; cursor:pointer; min-height:44px; padding:.5rem 1rem; border-radius:12px; background:#195635; border:1px solid #195635; color:white; }
+button.secondary { background:#f9f6ed; color:#19432f; }
+button:focus-visible,input:focus-visible { outline:3px solid #a87829; outline-offset:3px; }
+button:disabled { opacity:.55; cursor:wait; }
+.dashboard { padding:clamp(1rem,3vw,2.5rem); }
+.dashboard:fullscreen { overflow:auto; background:#f7f3e9; }
+.toolbar { justify-content:space-between; }
+.login { width:min(100%,360px); margin-top:1.5rem; display:grid; gap:1rem; }
+label { display:grid; gap:.3rem; }
+input { font:inherit; border:1px solid #859c88; border-radius:10px; padding:.6rem; width:100%; }
+#collage { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:clamp(120px,17vw,260px); grid-auto-flow:dense; gap:8px; }
+figure { margin:0; position:relative; overflow:hidden; border-radius:12px; background:#e8eee2; }
+figure:first-child { grid-column:span 2; grid-row:span 2; }
+figure img { width:100%; height:100%; object-fit:cover; }
+.badge { display:none; position:absolute; top:10px; left:10px; border-radius:8px; background:#f0d28f; color:#243524; padding:.2rem .6rem; }
+figure:first-child .badge { display:block; }
+@media(max-width:680px) { #collage { grid-template-columns:repeat(2,minmax(0,1fr)); } }
