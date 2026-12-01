@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /milestoneParticipants/{owner}/milestones/{id} {
+      function own() { return request.auth != null && request.auth.uid == owner; }
+      function validText(value, limit) { return value is string && value.size() > 0 && value.size() <= limit; }
+      allow get: if own();
+      allow create: if own() && request.resource.data.uid == owner
+        && request.resource.data.keys().hasOnly(['author','deep','think','adapt','connect','uid','createdAt'])
+        && request.resource.data.createdAt == request.time
+        && validText(request.resource.data.author,100)
+        && validText(request.resource.data.deep,1500)
+        && validText(request.resource.data.think,1500)
+        && validText(request.resource.data.adapt,1500)
+        && validText(request.resource.data.connect,1500);
+    }
+  }
+}
