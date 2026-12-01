@@ -86,7 +86,7 @@ try {
     unsubscribe = onSnapshot(query(photos, orderBy("createdAt", "desc")), render, error => {
       console.error(error);
       status.textContent = error.code === "permission-denied"
-        ? "บัญชีนี้ยังไม่มีสิทธิ์ดูคอลลาจ ตรวจ UID ของแอดมินใน Firestore Rules"
+        ? "บัญชีนี้ยังไม่มีสิทธิ์ดูคอลลาจ ตรวจว่ามีเอกสาร thanksAdmins ที่ใช้ UID ของบัญชีนี้เป็น Document ID"
         : "โหลดรูปไม่ได้ ลองเปิดหน้านี้ใหม่";
     });
   });
