@@ -10,6 +10,9 @@ const count = $("count");
 const fullscreen = $("fullscreen");
 const tiles = new Map();
 let unsubscribe;
+let ready = false;
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+$("density").onchange = event => { collage.dataset.density = event.target.value; };
 
 function removeTile(id) {
   const tile = tiles.get(id);
@@ -20,7 +23,17 @@ function removeTile(id) {
 }
 
 function render(snapshot) {
-  for (const change of snapshot.docChanges()) {
+  const changes = snapshot.docChanges();
+  const arrivals = changes.filter(change => change.type === "added");
+  const animate = ready && arrivals.length > 0 && motion.matches;
+  const previous = new Map();
+  if (animate) {
+    for (const { frame } of tiles.values()) {
+      const rect = frame.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < innerHeight) previous.set(frame, rect);
+    }
+  }
+  for (const change of changes) {
     removeTile(change.doc.id);
     if (change.type === "removed") continue;
     const { photo } = change.doc.data();
@@ -41,10 +54,37 @@ function render(snapshot) {
     const current = collage.children[index];
     if (current !== frame) collage.insertBefore(frame, current ?? null);
   });
+  if (animate) {
+    for (const [frame, old] of previous) {
+      if (!frame.isConnected) continue;
+      const running = frame.getAnimations().filter(animation => animation.id === "slide");
+      running.forEach(animation => animation.cancel());
+      const rect = frame.getBoundingClientRect();
+      const x = old.left - rect.left;
+      const y = old.top - rect.top;
+      if (x || y) {
+        const slide = frame.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }],
+          { duration: 350, easing: "ease-out" });
+        slide.id = "slide";
+      }
+    }
+    for (const { doc } of arrivals) {
+      const { frame, image } = tiles.get(doc.id);
+      const rect = frame.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top >= innerHeight) continue;
+      image.loading = "eager";
+      image.decode().then(() => {
+        if (frame.isConnected && motion.matches) frame.classList.add("arriving");
+      }).catch(() => {});
+      frame.addEventListener("animationend", () => frame.classList.remove("arriving"), { once: true });
+    }
+  }
+  if (!snapshot.metadata.fromCache) ready = true;
+  $("wall-controls").hidden = false;
   count.textContent = `${snapshot.size.toLocaleString("th-TH")} รูป`;
   count.hidden = false;
   fullscreen.hidden = !document.fullscreenEnabled;
-  status.textContent = snapshot.empty ? "ยังไม่มีรูปที่ส่งเข้ามา" : "";
+  status.textContent = snapshot.empty ? (snapshot.metadata.fromCache ? "กำลังเชื่อมต่อเพื่อโหลดรูป…" : "รอรูปคู่จากผู้ร่วมงาน") : "";
 }
 
 try {
@@ -75,6 +115,8 @@ try {
 
   onAuthStateChanged(auth, user => {
     unsubscribe?.();
+    ready = false;
+    $("wall-controls").hidden = true;
     for (const id of tiles.keys()) removeTile(id);
     const signedIn = Boolean(user && !user.isAnonymous);
     login.hidden = signedIn;
@@ -83,7 +125,10 @@ try {
     fullscreen.hidden = true;
     status.textContent = signedIn ? "กำลังโหลดรูป…" : "";
     if (!signedIn) return;
-    unsubscribe = onSnapshot(query(photos, orderBy("createdAt", "desc")), render, error => {
+    unsubscribe = onSnapshot(query(photos, orderBy("createdAt", "desc")), { includeMetadataChanges: true }, render, error => {
+      for (const id of tiles.keys()) removeTile(id);
+      $("wall-controls").hidden = true;
+      count.hidden = true;
       console.error(error);
       status.textContent = error.code === "permission-denied"
         ? "บัญชีนี้ยังไม่มีสิทธิ์ดูคอลลาจ ตรวจว่ามีเอกสาร thanksAdmins ที่ใช้ UID ของบัญชีนี้เป็น Document ID"
@@ -107,3 +152,4 @@ fullscreen.onclick = async () => {
 document.addEventListener("fullscreenchange", () => {
   fullscreen.textContent = document.fullscreenElement ? "ออกจากเต็มจอ" : "แสดงเต็มจอ";
 });
+
